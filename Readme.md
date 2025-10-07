@@ -252,14 +252,7 @@ app.use('*', (req, res) => {
 });
 ```
 
-#### **Best Practices:**
-- Always use `next(err)` in async operations
-- Log errors for debugging
-- Return appropriate HTTP status codes
-- Provide user-friendly error messages
-- Handle different error types appropriately
 
----
 
 ### **Question 8: Dynamic Port Binding in Express.js**
 
@@ -297,23 +290,4 @@ app.listen(PORT, () => {
    - Works across different hosting platforms
    - Supports multiple instances on same server
 
-#### **Example Scenarios:**
-```bash
-# Development
-node index.js  # Uses port 8081
-
-# Production (Heroku)
-PORT=3000 node index.js  # Uses port 3000
-
-# Production (AWS/Cloud)
-# Platform automatically sets PORT=8080
-```
-
-#### **Best Practices:**
-- Always use environment variables for configuration
-- Provide sensible defaults
-- Document required environment variables
-- Use different ports for different environments
-
----
 
