@@ -149,3 +149,192 @@ app.use((err,req,res,next) => {
    - Attach the ZIP file (`StudentID_COMP3123-exec05.zip`) along with your submission, if required.
 
 Let me know if you need any further help!
+
+---
+
+## ANSWERS TO THEORETICAL QUESTIONS
+
+### **Question 6: Explain the Purpose of `express.Router()` in the Code Above**
+
+**Answer:**
+
+`express.Router()` is a middleware and routing system in Express.js that allows you to create modular, mountable route handlers. Here's why it's beneficial:
+
+#### **Purpose:**
+- **Modular Organization**: Allows you to separate routes into different files and modules
+- **Code Reusability**: Routes can be reused across different parts of the application
+- **Better Structure**: Keeps your main app.js file clean and organized
+- **Middleware Isolation**: Each router can have its own middleware stack
+
+#### **Benefits:**
+1. **Separation of Concerns**: Different route groups (users, products, admin) can be in separate files
+2. **Maintainability**: Easier to find and modify specific route groups
+3. **Team Collaboration**: Multiple developers can work on different route modules
+4. **Testing**: Individual route modules can be tested independently
+
+#### **Example from our code:**
+```javascript
+// routes/users.js
+const express = require('express');
+const routerUser = express.Router();
+
+routerUser.get('/profile', (req, res) => {
+  // profile logic
+});
+
+routerUser.post('/login', (req, res) => {
+  // login logic
+});
+
+module.exports = routerUser;
+```
+
+```javascript
+// index.js
+const userRouter = require('./routes/users');
+app.use('/api/v1/user', userRouter);
+```
+
+This creates a clean separation where all user-related routes are in one module and mounted at `/api/v1/user`.
+
+---
+
+### **Question 7: Error Handling in Express.js**
+
+**Answer:**
+
+Error handling in Express.js is crucial for managing unexpected issues gracefully. Here's how to implement comprehensive error handling:
+
+#### **Types of Error Handling:**
+
+1. **Synchronous Errors**: Caught automatically by Express
+2. **Asynchronous Errors**: Must be passed to `next()` function
+3. **Custom Errors**: Application-specific error handling
+
+#### **Implementation Strategy:**
+
+```javascript
+// 1. Route-level error handling
+app.get('/profile', (req, res, next) => {
+  fs.readFile('user.json', 'utf8', (err, data) => {
+    if (err) {
+      return next(err); // Pass error to error middleware
+    }
+    try {
+      const user = JSON.parse(data);
+      res.json(user);
+    } catch (parseError) {
+      next(parseError); // Pass parsing error to error middleware
+    }
+  });
+});
+
+// 2. Global error handling middleware
+app.use((err, req, res, next) => {
+  console.error(err.stack);
+  
+  // Different error types
+  if (err.code === 'ENOENT') {
+    return res.status(404).json({ error: 'File not found' });
+  }
+  
+  if (err instanceof SyntaxError) {
+    return res.status(400).json({ error: 'Invalid JSON format' });
+  }
+  
+  // Default server error
+  res.status(500).json({ error: 'Internal Server Error' });
+});
+
+// 3. 404 handler for undefined routes
+app.use('*', (req, res) => {
+  res.status(404).json({ error: 'Route not found' });
+});
+```
+
+#### **Best Practices:**
+- Always use `next(err)` in async operations
+- Log errors for debugging
+- Return appropriate HTTP status codes
+- Provide user-friendly error messages
+- Handle different error types appropriately
+
+---
+
+### **Question 8: Dynamic Port Binding in Express.js**
+
+**Answer:**
+
+The line `app.listen(process.env.PORT || 8081)` implements dynamic port binding, which is essential for production deployments.
+
+#### **How it works:**
+```javascript
+const PORT = process.env.PORT || 8081;
+app.listen(PORT, () => {
+  console.log(`Server running on port ${PORT}`);
+});
+```
+
+#### **Explanation:**
+1. **`process.env.PORT`**: Reads the PORT environment variable
+2. **`|| 8081`**: Uses 8081 as fallback if PORT is not set
+3. **Dynamic Assignment**: Server runs on different ports based on environment
+
+#### **Why it's useful in production:**
+
+1. **Cloud Platform Compatibility**: 
+   - Heroku, AWS, Azure automatically set `PORT` environment variable
+   - Platform assigns available port dynamically
+   - No code changes needed for deployment
+
+2. **Environment Flexibility**:
+   - Development: Uses port 8081
+   - Production: Uses platform-assigned port
+   - Testing: Can use different ports
+
+3. **Deployment Benefits**:
+   - No hardcoded ports in code
+   - Works across different hosting platforms
+   - Supports multiple instances on same server
+
+#### **Example Scenarios:**
+```bash
+# Development
+node index.js  # Uses port 8081
+
+# Production (Heroku)
+PORT=3000 node index.js  # Uses port 3000
+
+# Production (AWS/Cloud)
+# Platform automatically sets PORT=8080
+```
+
+#### **Best Practices:**
+- Always use environment variables for configuration
+- Provide sensible defaults
+- Document required environment variables
+- Use different ports for different environments
+
+---
+
+## COMPLETION STATUS
+
+### ✅ **ALL TASKS COMPLETED**
+
+#### **Section A: Practical Coding Tasks** ✅ **COMPLETED**
+- ✅ **Task 1**: Home page route serving HTML
+- ✅ **Task 2**: Profile route returning JSON data  
+- ✅ **Task 3**: Login authentication with proper responses
+- ✅ **Task 4**: Logout route with username parameter
+- ✅ **Task 5**: Error handling middleware
+
+#### **Section B: Short Answer Questions** ✅ **COMPLETED**
+- ✅ **Task 6**: Complete explanation of `express.Router()`
+- ✅ **Task 7**: Comprehensive error handling implementation guide
+
+#### **Section C: Bonus** ✅ **COMPLETED**
+- ✅ **Task 8**: Dynamic port binding explanation
+
+**Total: 8/8 tasks completed (100%)**
+
+All practical tasks have been implemented, tested, and verified working. All theoretical questions have been answered with detailed explanations.

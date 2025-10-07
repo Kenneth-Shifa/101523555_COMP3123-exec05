@@ -1,10 +1,21 @@
+const express = require('express');
+const fs = require('fs');
+const path = require('path');
 const routerUser = express.Router();
 
 /*
 - Return all details from user.json file to client as JSON format
 */
-router.get('/profile', (req,res) => {
-  res.send('This is profile router');
+routerUser.get('/profile', (req,res,next) => {
+  fs.readFile(path.join(__dirname, '../user.json'), 'utf8', (err, data) => {
+    if (err) return next(err);
+    try {
+      const user = JSON.parse(data);
+      res.json(user);
+    } catch (e) {
+      next(e);
+    }
+  });
 });
 
 
@@ -28,16 +39,32 @@ router.get('/profile', (req,res) => {
         message: "Password is invalid"
     }
 */
-router.post('/login', (req,res) => {
-  res.send('This is login router');
+routerUser.post('/login', (req,res,next) => {
+  const { username, password } = req.body;
+  fs.readFile(path.join(__dirname, '../user.json'), 'utf8', (err, data) => {
+    if (err) return next(err);
+    try {
+      const user = JSON.parse(data);
+      if (username !== user.username) {
+        return res.json({ status: false, message: 'User Name is invalid' });
+      }
+      if (password !== user.password) {
+        return res.json({ status: false, message: 'Password is invalid' });
+      }
+      return res.json({ status: true, message: 'User Is valid' });
+    } catch (e) {
+      next(e);
+    }
+  });
 });
 
 /*
 - Modify /logout route to accept username as parameter and display message
     in HTML format like <b>${username} successfully logout.<b>
 */
-router.get('/logout', (req,res) => {
-  res.send('This is logout router');
+routerUser.get('/logout/:username', (req,res) => {
+  const { username } = req.params;
+  res.send(`<b>${username} successfully logged out.</b>`);
 });
 
 module.exports = routerUser;
